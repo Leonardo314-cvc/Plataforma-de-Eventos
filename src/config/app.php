@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 
 define('APP_ENV', getenv('APP_ENV') ?: 'local');
-define('APP_NAME', 'Plataforma de Eventos');
+define('APP_NAME', 'EVENTUM');
 define('APP_TIMEZONE', 'America/Lima');
 define('APP_DB_TIMEZONE', '-05:00');
 define('APP_CURRENCY', 'PEN');

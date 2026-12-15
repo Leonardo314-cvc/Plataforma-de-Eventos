@@ -37,24 +37,33 @@
   background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED, var(--color-accent-strong));
 }
 
-/* Marca: el ícono va dentro de un cuadrado con degradado */
+/* Marca: logo de la plataforma (public/assets/img/brand/logo.png) */
 .navbar__brand {
-  gap: var(--space-3);
+  gap: var(--space-2);
   letter-spacing: -0.01em;
 }
 
-.navbar__brand-icon {
-  box-sizing: content-box;
-  padding: 0.4rem;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
-  color: var(--color-text-inverse);
-  box-shadow: 0 4px 10px rgba(67, 56, 202, 0.3);
+.navbar__brand-logo {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(67, 56, 202, 0.35));
   transition: transform var(--transition-base);
 }
 
-.navbar__brand:hover .navbar__brand-icon {
-  transform: rotate(-8deg) scale(1.08);
+/* Nombre "EVENTUM" con el mismo degradado del logo */
+.navbar__brand-name {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #A855F7 0%, #4F46E5 50%, #0EA5E9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.navbar__brand:hover .navbar__brand-logo {
+  transform: rotate(-6deg) scale(1.08);
 }
 
 /* Botón hamburguesa (móvil) */
@@ -205,7 +214,7 @@
   z-index: 1;
 }
 
-/* Título con un cuadradito degradado delante (como el ícono del navbar) */
+/* Título con el logo delante (el mismo del navbar) */
 .footer__title {
   display: flex;
   align-items: center;
@@ -215,10 +224,9 @@
 
 .footer__title::before {
   content: "";
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 0.25rem;
-  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  width: 1.75rem;
+  height: 1.75rem;
+  background: url("../img/brand/logo.png") center / contain no-repeat;
   flex-shrink: 0;
 }
 

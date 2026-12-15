@@ -29,7 +29,7 @@ require ROOT_PATH . '/src/partials/header.php';
                 <div class="auth-shell">
                     <!-- Panel decorativo (solo escritorio). Es solo visual, por eso aria-hidden. -->
                     <aside class="auth-showcase" aria-hidden="true">
-                        <p class="auth-showcase__eyebrow">Plataforma de Eventos</p>
+                        <p class="auth-showcase__eyebrow"><?= e(APP_NAME) ?></p>
                         <h2 class="auth-showcase__title">¡Qué bueno verte de nuevo!</h2>
                         <p class="auth-showcase__text">Inicia sesión y continúa donde lo dejaste.</p>
                         <ul class="auth-showcase__list">

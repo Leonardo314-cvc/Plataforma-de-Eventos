@@ -416,7 +416,7 @@
     var viewer = state.viewer || {};
     var defaultCoverUrl = resolvePublicAsset('assets/img/events/default.jpg');
 
-    document.title = ev.title + ' — Plataforma de Eventos';
+    document.title = ev.title + ' — EVENTUM';
 
     // Cover image with fallback
     var coverImg = document.getElementById('event-cover-img');
