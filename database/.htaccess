@@ -1,0 +1,2 @@
+# Block direct HTTP access to SQL scripts in Apache 2.4 (XAMPP)
+Require all denied

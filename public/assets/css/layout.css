@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Navbar y footer — Mejoras visuales y animaciones
+   Solo CSS. Se carga en TODAS las páginas desde src/partials/header.php
+   (después de components.css y antes de los estilos de cada página).
+   layout.js solo alterna la clase "is-open" del menú móvil y del menú de
+   usuario; aquí se anima su aparición.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones
+   -------------------------------------------------------------------------- */
+@keyframes layout-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Barra de navegación
+   -------------------------------------------------------------------------- */
+/* Fondo sólido (sin transparencia) + franja degradada arriba */
+.navbar {
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 var(--color-border), 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.navbar::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED, var(--color-accent-strong));
+}
+
+/* Marca: el ícono va dentro de un cuadrado con degradado */
+.navbar__brand {
+  gap: var(--space-3);
+  letter-spacing: -0.01em;
+}
+
+.navbar__brand-icon {
+  box-sizing: content-box;
+  padding: 0.4rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  box-shadow: 0 4px 10px rgba(67, 56, 202, 0.3);
+  transition: transform var(--transition-base);
+}
+
+.navbar__brand:hover .navbar__brand-icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* Botón hamburguesa (móvil) */
+.navbar__toggle {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+}
+
+.navbar__toggle[aria-expanded="true"] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Enlaces con forma de píldora */
+.navbar__link {
+  position: relative;
+  border-radius: var(--radius-full);
+}
+
+/* Página actual: píldora lila con un punto de color */
+.navbar__link.is-active {
+  background-color: var(--color-primary-soft);
+}
+
+.navbar__link.is-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  flex-shrink: 0;
+}
+
+/* Botones "Iniciar sesión" / "Crear cuenta" (cuando no hay sesión) */
+.navbar__actions .btn {
+  border-radius: var(--radius-full);
+}
+
+.navbar__actions .btn--primary {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.navbar__actions .btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(67, 56, 202, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   3. Menú de usuario
+   -------------------------------------------------------------------------- */
+.user-menu__trigger {
+  border-color: transparent;
+  background-color: var(--color-bg-subtle);
+}
+
+.user-menu__trigger:hover,
+.user-menu.is-open .user-menu__trigger {
+  background-color: var(--color-primary-soft);
+}
+
+/* Avatar con degradado y anillo blanco */
+.user-menu__avatar {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  box-shadow: 0 0 0 2px var(--color-bg-surface);
+}
+
+/* La flecha gira cuando el menú está abierto */
+.user-menu__chevron {
+  transition: transform var(--transition-base);
+}
+
+.user-menu.is-open .user-menu__chevron {
+  transform: rotate(180deg);
+  color: var(--color-primary);
+}
+
+/* Menú desplegable: aparece deslizándose hacia abajo */
+.user-menu__dropdown {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.user-menu.is-open .user-menu__dropdown {
+  animation: layout-drop-in 0.2s ease both;
+}
+
+.user-menu__item {
+  border-radius: var(--radius-md);
+}
+
+.user-menu__item:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* "Cerrar sesión" separado del resto por una línea */
+.user-menu__item--danger {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   4. Menú móvil: se despliega con animación
+   -------------------------------------------------------------------------- */
+.navbar__menu.is-open {
+  border-top-color: var(--color-bg-subtle);
+  animation: layout-drop-in 0.25s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   5. Footer
+   -------------------------------------------------------------------------- */
+.footer {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-12);
+  background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+}
+
+/* Franja degradada arriba (igual que la del navbar) */
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED, var(--color-accent-strong));
+}
+
+/* Brillo decorativo en la esquina */
+.footer::after {
+  content: "";
+  position: absolute;
+  width: 22rem;
+  height: 22rem;
+  right: -6rem;
+  bottom: -12rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.footer__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Título con un cuadradito degradado delante (como el ícono del navbar) */
+.footer__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.footer__title::before {
+  content: "";
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  flex-shrink: 0;
+}
+
+/* Aviso de pagos simulados como etiqueta */
+.footer__warning {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: var(--text-xs);
+}
+
+/* En pantallas medianas cabe en una línea: forma de píldora */
+@media (min-width: 768px) {
+  .footer__warning {
+    border-radius: var(--radius-full);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Escritorio (≥ 1024px): subrayado animado en los enlaces
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .navbar__link::after {
+    content: "";
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: 0.15rem;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--color-primary-strong), #7C3AED);
+    transform: scaleX(0);
+    transition: transform var(--transition-base);
+  }
+
+  .navbar__link:hover {
+    background-color: transparent;
+    color: var(--color-primary);
+  }
+
+  .navbar__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* La página actual ya tiene su píldora: no necesita subrayado */
+  .navbar__link.is-active::after {
+    display: none;
+  }
+
+  .navbar__link.is-active:hover {
+    background-color: var(--color-primary-soft);
+  }
+}

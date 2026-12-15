@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Design Tokens — Events Platform (Frozen in Phase 0)
+   Source of truth: docs/03-diseno.md §3
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     3.1 Colors
+     ------------------------------------------------------------------------ */
+  --color-primary: #4338CA;
+  --color-primary-hover: #3730A3;
+  --color-primary-soft: #EEF2FF;
+
+  --color-accent: #C2410C;
+  --color-accent-hover: #9A3412;
+  --color-accent-soft: #FFF7ED;
+
+  --color-bg-page: #F8FAFC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #F1F5F9;
+  --color-bg-dark: #0F172A;
+
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+  --color-text-inverse: #FFFFFF;
+  --color-text-footer: #E2E8F0;
+  --color-text-footer-muted: #94A3B8;
+
+  --color-border: #CBD5E1;
+  --color-border-strong: #64748B;
+
+  --color-success: #15803D;
+  --color-success-text: #166534;
+  --color-success-soft: #DCFCE7;
+
+  --color-warning-text: #92400E;
+  --color-warning-soft: #FEF3C7;
+
+  --color-danger: #B91C1C;
+  --color-danger-hover: #991B1B;
+  --color-danger-soft: #FEE2E2;
+
+  --color-info-text: #1D4ED8;
+  --color-info-soft: #DBEAFE;
+
+  --color-hybrid-text: #6D28D9;
+  --color-hybrid-soft: #EDE9FE;
+
+  --color-neutral-text: #334155;
+
+  --color-star-active: #D97706;
+  --color-star-empty: #CBD5E1;
+
+  --color-overlay: rgba(15, 23, 42, 0.6);
+
+  /* ------------------------------------------------------------------------
+     3.2 Typography (100% offline system stacks)
+     ------------------------------------------------------------------------ */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ------------------------------------------------------------------------
+     3.3 Spacing and Layout Dimensions
+     ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --container-max: 75rem;
+  --navbar-height: 4rem;
+  --touch-min: 2.75rem;
+
+  /* ------------------------------------------------------------------------
+     3.4 Border Radii
+     ------------------------------------------------------------------------ */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     3.5 Shadows, Focus, Z-Index Layers, and Transitions
+     ------------------------------------------------------------------------ */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.10);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+
+  --focus-ring: 0 0 0 3px rgba(67, 56, 202, 0.35);
+
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

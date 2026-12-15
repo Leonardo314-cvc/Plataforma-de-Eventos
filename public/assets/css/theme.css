@@ -1,0 +1,249 @@
+/* ==========================================================================
+   Apariencia Claro / Oscuro
+   Se carga en TODAS las páginas desde src/partials/header.php, después de
+   components.css. assets/js/theme.js pone data-theme="light" o "dark" en
+   <html> antes de pintar la página y guarda la elección en localStorage.
+
+   Idea principal: el tema oscuro NO repite estilos; solo cambia los valores
+   de los tokens de variables.css (que sigue congelado). Como todo el CSS usa
+   var(--color-...), cada página se adapta sola.
+
+   Problema de contraste: en oscuro, el índigo del texto debe ser claro
+   (#818CF8) pero un botón índigo claro con texto blanco no se lee. Por eso
+   existen los tokens "-strong": son los colores de FONDO con texto blanco.
+   En tema claro valen lo mismo que los tokens normales (no cambia nada).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens de fondo "fuertes" (tema claro = mismos valores de siempre)
+   -------------------------------------------------------------------------- */
+:root {
+  --color-primary-strong: #4338CA;
+  --color-primary-strong-hover: #3730A3;
+  --color-accent-strong: #C2410C;
+  --color-accent-strong-hover: #9A3412;
+  --color-success-strong: #15803D;
+  --color-danger-strong: #B91C1C;
+  --color-danger-strong-hover: #991B1B;
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tema oscuro: nuevos valores de los tokens
+      (contrastes medidos sobre --color-bg-surface #111827)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  /* Controles nativos (fechas, selects, barras de scroll) en oscuro */
+  color-scheme: dark;
+
+  /* Marca: tonos claros para texto, enlaces y bordes */
+  --color-primary: #818CF8;          /* 5.95:1 */
+  --color-primary-hover: #A5B4FC;
+  --color-primary-soft: #1E1B4B;
+  --color-accent: #FB923C;           /* 7.8:1 */
+  --color-accent-hover: #FDBA74;
+  --color-accent-soft: #2A1608;
+
+  /* Fondos con texto blanco (todos >= 4.5:1) */
+  --color-primary-strong: #4F46E5;   /* 6.29:1 */
+  --color-primary-strong-hover: #4338CA;
+
+  /* Superficies */
+  --color-bg-page: #0B1120;
+  --color-bg-surface: #111827;
+  --color-bg-subtle: #1E293B;
+  --color-bg-dark: #020617;
+
+  /* Texto */
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;       /* 6.9:1 */
+  --color-text-inverse: #FFFFFF;
+  --color-text-footer: #E2E8F0;
+  --color-text-footer-muted: #94A3B8;
+
+  /* Bordes */
+  --color-border: #334155;
+  --color-border-strong: #64748B;    /* 3.7:1 (controles) */
+
+  /* Estados: texto claro sobre fondo oscuro tintado */
+  --color-success: #4ADE80;
+  --color-success-text: #86EFAC;
+  --color-success-soft: #052E16;
+  --color-warning-text: #FCD34D;
+  --color-warning-soft: #422006;
+  --color-danger: #F87171;
+  --color-danger-hover: #FCA5A5;
+  --color-danger-soft: #450A0A;
+  --color-info-text: #93C5FD;
+  --color-info-soft: #172554;
+  --color-hybrid-text: #C4B5FD;
+  --color-hybrid-soft: #2E1065;
+  --color-neutral-text: #CBD5E1;
+  --color-star-active: #FBBF24;
+  --color-star-empty: #475569;
+
+  /* Capas y sombras más marcadas (en oscuro las suaves no se ven) */
+  --color-overlay: rgba(2, 6, 23, 0.75);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tema oscuro: elementos con fondo de color y texto blanco
+      (components.css usa el token normal; aquí pasan al token "-strong")
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .skip-link,
+[data-theme="dark"] .btn--primary,
+[data-theme="dark"] .pagination__btn.is-active,
+[data-theme="dark"] .pagination__btn[aria-current="page"],
+[data-theme="dark"] .profile-summary__avatar,
+[data-theme="dark"] .chat-msg--own .chat-bubble {
+  background-color: var(--color-primary-strong);
+  border-color: var(--color-primary-strong);
+}
+
+[data-theme="dark"] .btn--primary:hover {
+  background-color: var(--color-primary-strong-hover);
+}
+
+[data-theme="dark"] .btn--accent {
+  background-color: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+}
+
+[data-theme="dark"] .btn--accent:hover {
+  background-color: var(--color-accent-strong-hover);
+}
+
+[data-theme="dark"] .btn--danger {
+  background-color: var(--color-danger-strong);
+  border-color: var(--color-danger-strong);
+}
+
+[data-theme="dark"] .btn--danger:hover {
+  background-color: var(--color-danger-strong-hover);
+}
+
+[data-theme="dark"] .btn--success {
+  background-color: var(--color-success-strong);
+  border-color: var(--color-success-strong);
+}
+
+/* --------------------------------------------------------------------------
+   4. Tema oscuro: colores que estaban escritos a mano en components.css
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .chat-status-banner--error {
+  background-color: var(--color-danger-soft);
+}
+
+[data-theme="dark"] .qr-validator__result--valid {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+
+[data-theme="dark"] .qr-validator__result--invalid {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* Botón de favorito sobre la foto de la tarjeta */
+[data-theme="dark"] .catalog-grid .event-card__favorite:not(.is-active) {
+  background-color: rgba(17, 24, 39, 0.85);
+}
+
+/* Resumen del perfil (tenía un lila claro fijo) */
+[data-theme="dark"] .profile-summary {
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-bg-subtle));
+}
+
+/* Las imágenes se ven un poco más suaves para no deslumbrar */
+[data-theme="dark"] .event-card__img,
+[data-theme="dark"] .event-detail-media img {
+  filter: brightness(0.92);
+}
+
+/* --------------------------------------------------------------------------
+   5. Botón Claro / Oscuro del navbar
+   -------------------------------------------------------------------------- */
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+.theme-toggle {
+  /* En móvil se empuja a la derecha, junto al botón ☰ */
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Se muestra la luna en claro (pasar a oscuro) y el sol en oscuro */
+.theme-toggle__icon {
+  display: none;
+}
+
+[data-theme="light"] .theme-toggle__icon--moon,
+[data-theme="dark"] .theme-toggle__icon--sun {
+  display: block;
+  animation: theme-icon-in 0.4s ease both;
+}
+
+[data-theme="dark"] .theme-toggle__icon--sun {
+  color: #FBBF24;
+}
+
+@media (min-width: 1024px) {
+  /* En escritorio el botón queda al final, a la derecha del menú de usuario */
+  .navbar__menu {
+    order: 1;
+  }
+
+  .theme-toggle {
+    order: 2;
+    margin-left: var(--space-3);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Transición suave al cambiar de tema
+      theme.js pone la clase .is-theme-changing en <html> durante 400 ms.
+      Solo si el usuario no pidió reducir el movimiento.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .is-theme-changing,
+  .is-theme-changing *,
+  .is-theme-changing *::before,
+  .is-theme-changing *::after {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+  }
+}

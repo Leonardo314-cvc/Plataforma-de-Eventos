@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Chat y salas (chat.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en chat.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+
+   Nota: los mensajes nuevos se agregan uno por uno (chat.js no vuelve a dibujar
+   toda la lista en cada consulta), por eso cada burbuja se anima solo una vez.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes chat-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mensaje que llega de otra persona: entra desde la izquierda */
+@keyframes chat-msg-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Mensaje propio: entra desde la derecha */
+@keyframes chat-msg-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes chat-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chat-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Contenedor general
+   -------------------------------------------------------------------------- */
+.chat-layout {
+  border: none;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: chat-fade-up 0.6s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   3. Barra lateral de salas
+   -------------------------------------------------------------------------- */
+.chat-sidebar {
+  background-color: var(--color-bg-subtle);
+  border-right-color: transparent;
+}
+
+/* Cabecera de la barra lateral con degradado */
+.chat-sidebar__header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5) var(--space-4);
+  border-bottom: none;
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+}
+
+/* Círculo de luz decorativo */
+.chat-sidebar__header::after {
+  content: "";
+  position: absolute;
+  width: 10rem;
+  height: 10rem;
+  top: -5rem;
+  right: -3rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.chat-sidebar__header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.chat-sidebar__title {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+  color: var(--color-text-inverse);
+}
+
+/* Botones de la cabecera: blanco (crear) y translúcido (unirse) */
+.chat-sidebar__actions .btn {
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.chat-sidebar__actions .btn:hover {
+  transform: translateY(-2px);
+}
+
+.chat-sidebar__actions .btn--primary {
+  background-color: var(--color-bg-surface);
+  color: var(--color-primary);
+}
+
+.chat-sidebar__actions .btn--primary:hover {
+  background-color: var(--color-bg-surface);
+  color: var(--color-primary-hover);
+}
+
+.chat-sidebar__actions .btn--secondary {
+  border-color: rgba(255, 255, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  color: var(--color-text-inverse);
+}
+
+.chat-sidebar__actions .btn--secondary:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: var(--color-text-inverse);
+}
+
+/* Salas de la lista */
+.chat-room-item {
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.chat-room-item:hover {
+  box-shadow: var(--shadow-xs);
+}
+
+/* El círculo del prefijo crece un poco al pasar el mouse
+   (no se mueve toda la fila para no provocar scroll horizontal) */
+.chat-room-item:hover .chat-room-item__prefix {
+  transform: scale(1.1);
+}
+
+/* Sala abierta: fondo blanco con barra de color a la izquierda */
+.chat-room-item.is-active {
+  background-color: var(--color-bg-surface);
+  box-shadow: inset 4px 0 0 var(--color-primary), var(--shadow-sm);
+}
+
+/* El prefijo (# o candado) dentro de un círculo */
+.chat-room-item__prefix {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  transition: transform var(--transition-fast);
+}
+
+.chat-room-item.is-active .chat-room-item__prefix {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+}
+
+.chat-room-item__join {
+  border-radius: var(--radius-full);
+}
+
+/* --------------------------------------------------------------------------
+   4. Cabecera de la conversación
+   -------------------------------------------------------------------------- */
+.chat-main__header {
+  padding: var(--space-4);
+  border-bottom-color: var(--color-bg-subtle);
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  z-index: 1;
+}
+
+.chat-main__room-title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.chat-main__members-count:not(:empty) {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.chat-main__header .btn {
+  border-radius: var(--radius-full);
+}
+
+/* Aviso de estado (actualizando / error de conexión) */
+.chat-status-banner {
+  text-align: center;
+  animation: chat-fade-in 0.3s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   5. Panel de gestión (código de invitación y miembros)
+   -------------------------------------------------------------------------- */
+.chat-manage-panel {
+  background-color: var(--color-bg-subtle);
+  animation: chat-fade-in 0.3s ease both;
+}
+
+.chat-owner-code {
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.chat-owner-code__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+}
+
+.chat-member-row {
+  border-color: transparent;
+  box-shadow: var(--shadow-xs);
+}
+
+/* --------------------------------------------------------------------------
+   6. Zona de mensajes
+   -------------------------------------------------------------------------- */
+/* Fondo con puntitos muy suaves, como un papel de chat */
+.chat-messages {
+  background-color: var(--color-bg-page);
+  background-image: radial-gradient(rgba(67, 56, 202, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Cada mensaje entra desde su lado */
+.chat-msg--other {
+  animation: chat-msg-in-left 0.3s ease both;
+}
+
+.chat-msg--own {
+  animation: chat-msg-in-right 0.3s ease both;
+}
+
+/* Avatares con degradado */
+.chat-avatar {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 0 2px var(--color-bg-surface);
+}
+
+/* Burbujas: esquina inferior "pegada" al lado de quien escribe */
+.chat-bubble {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: 1.1rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.chat-msg--other .chat-bubble {
+  border-bottom-left-radius: 0.3rem;
+}
+
+.chat-msg--own .chat-bubble {
+  border-bottom-right-radius: 0.3rem;
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+}
+
+.chat-msg--other .chat-bubble__author {
+  color: var(--color-primary);
+}
+
+/* Mensaje vacío ("Aún no hay mensajes") */
+.chat-messages__empty-text::before {
+  content: "💬";
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.chat-load-older .btn {
+  border-radius: var(--radius-full);
+}
+
+/* --------------------------------------------------------------------------
+   7. Caja para escribir
+   -------------------------------------------------------------------------- */
+.chat-composer {
+  border-top-color: var(--color-bg-subtle);
+}
+
+.chat-composer__textarea {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.chat-composer__textarea:focus {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Botón "Enviar" con degradado */
+.chat-composer__send {
+  min-width: 7rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.chat-composer__send:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(67, 56, 202, 0.35);
+}
+
+.chat-composer__send:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   8. Ventanas modales (crear sala / unirse con código)
+   -------------------------------------------------------------------------- */
+.modal.is-open .modal__backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: chat-fade-in 0.25s ease both;
+}
+
+.modal.is-open .modal__dialog {
+  animation: chat-modal-in 0.3s ease both;
+}
+
+/* Opciones "Pública / Privada" como tarjetas seleccionables */
+.chat-radio-option {
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.chat-radio-option:hover {
+  border-color: var(--color-primary);
+}
+
+/* La opción marcada se resalta (solo CSS con :has) */
+.chat-radio-option:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.chat-code-input {
+  font-size: var(--text-lg);
+  text-align: center;
+}

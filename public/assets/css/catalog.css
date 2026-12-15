@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Catálogo (index.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en index.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes catalog-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes catalog-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+@keyframes catalog-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Fondo de página con un degradado muy suave */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero (cabecera con buscador)
+   -------------------------------------------------------------------------- */
+.catalog-hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  margin-bottom: var(--space-6);
+  border: none;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-lg);
+  animation: catalog-fade-up 0.6s ease both;
+}
+
+/* Círculos decorativos que flotan lentamente */
+.catalog-hero::before,
+.catalog-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  animation: catalog-float 9s ease-in-out infinite;
+}
+
+.catalog-hero::before {
+  width: 22rem;
+  height: 22rem;
+  top: -9rem;
+  right: -6rem;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+}
+
+.catalog-hero::after {
+  width: 16rem;
+  height: 16rem;
+  bottom: -8rem;
+  left: 30%;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.35), transparent 70%);
+  animation-delay: -4s;
+}
+
+/* El contenido queda por encima de los círculos */
+.catalog-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.catalog-hero__title {
+  max-width: 22ch;
+  margin-bottom: var(--space-3);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+  color: var(--color-text-inverse);
+  letter-spacing: -0.02em;
+}
+
+.catalog-hero__subtitle {
+  margin-bottom: var(--space-6);
+  font-size: var(--text-lg);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Buscador tipo "píldora" blanca */
+.catalog-search {
+  padding: var(--space-2);
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+}
+
+.catalog-search__input,
+.catalog-search__input:focus {
+  border: none;
+  box-shadow: none;
+  font-size: var(--text-lg);
+  outline: none;
+}
+
+.catalog-search:focus-within {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25), 0 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+.catalog-search__submit {
+  background: linear-gradient(135deg, var(--color-accent-strong), var(--color-accent-strong-hover));
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.catalog-search__submit:hover {
+  background: linear-gradient(135deg, var(--color-accent-strong-hover), var(--color-accent-strong));
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   3. Panel de filtros
+   -------------------------------------------------------------------------- */
+.catalog-filters {
+  animation: catalog-fade-up 0.6s ease 0.1s both;
+}
+
+.catalog-filters__panel {
+  padding: var(--space-6);
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.catalog-filters .form-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.catalog-filters .form-control {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.catalog-filters .form-control:hover {
+  border-color: var(--color-primary);
+}
+
+.catalog-filters .form-control:focus {
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--focus-ring);
+}
+
+.catalog-filters__footer {
+  border-top-style: dashed;
+}
+
+/* --------------------------------------------------------------------------
+   4. Barra de resumen ("Mostrando 1–12 de ...")
+   -------------------------------------------------------------------------- */
+.catalog-toolbar__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.catalog-toolbar__summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Tarjetas de evento
+   -------------------------------------------------------------------------- */
+.catalog-grid {
+  gap: var(--space-6);
+}
+
+/* Entrada escalonada: cada tarjeta aparece un poco después de la anterior */
+.catalog-grid .event-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: catalog-fade-up 0.5s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.catalog-grid .event-card:nth-child(3n + 2) {
+  animation-delay: 0.08s;
+}
+
+.catalog-grid .event-card:nth-child(3n) {
+  animation-delay: 0.16s;
+}
+
+.catalog-grid .event-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Zoom suave de la imagen al pasar el mouse */
+.catalog-grid .event-card__img {
+  transition: transform 0.5s ease;
+}
+
+.catalog-grid .event-card:hover .event-card__img {
+  transform: scale(1.06);
+}
+
+/* Sombra oscura en la parte inferior de la imagen */
+.catalog-grid .event-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.35), transparent);
+  pointer-events: none;
+}
+
+/* Botón de favorito */
+.catalog-grid .event-card__favorite {
+  z-index: 1;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.92);
+  transition: transform var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.catalog-grid .event-card__favorite:hover {
+  transform: scale(1.1);
+}
+
+.catalog-grid .event-card__favorite.is-active {
+  color: var(--color-text-inverse);
+  background-color: var(--color-danger-strong);
+  animation: catalog-heart-pop 0.35s ease;
+}
+
+.catalog-grid .event-card__favorite.is-active svg {
+  fill: currentColor;
+}
+
+.catalog-grid .event-card__title-link {
+  transition: color var(--transition-fast);
+}
+
+.catalog-grid .event-card__footer {
+  border-top-style: dashed;
+}
+
+.catalog-grid .event-card__price {
+  font-size: var(--text-lg);
+}
+
+/* Esqueletos de carga con el mismo borde redondeado */
+.catalog-grid .event-card-skeleton {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   6. Estado vacío
+   -------------------------------------------------------------------------- */
+.catalog-empty {
+  border-style: dashed;
+  border-radius: var(--radius-xl);
+  animation: catalog-fade-up 0.4s ease both;
+}
+
+.catalog-empty__icon {
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .catalog-hero {
+    padding: var(--space-12) var(--space-12);
+  }
+}

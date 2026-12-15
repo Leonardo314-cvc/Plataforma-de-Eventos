@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Mis inscripciones (my-registrations.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en my-registrations.php mediante $pageStyles.
+   Cada inscripción se ve como una "entrada" (ticket) con muescas laterales.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes myreg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes myreg-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+@keyframes myreg-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes myreg-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cabecera de la página (banner con degradado)
+   -------------------------------------------------------------------------- */
+.page-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  box-shadow: var(--shadow-lg);
+  animation: myreg-fade-up 0.6s ease both;
+}
+
+/* Círculo de luz que flota lentamente */
+.page-header::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  top: -8rem;
+  right: -5rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+  pointer-events: none;
+  animation: myreg-float 9s ease-in-out infinite;
+}
+
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.page-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   3. Pestañas (Próximas / Pasadas / Canceladas) como control segmentado
+   -------------------------------------------------------------------------- */
+/* En móvil las 3 pestañas se reparten todo el ancho (sin scroll horizontal) */
+.org-tabs {
+  display: flex;
+  width: 100%;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-bottom: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: visible;
+  animation: myreg-fade-up 0.6s ease 0.1s both;
+}
+
+.org-tabs__tab {
+  flex: 1 1 0;
+  padding-inline: var(--space-2);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  transition: background-color var(--transition-base), color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.org-tabs__tab.is-active,
+.org-tabs__tab[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
+}
+
+/* El contador "(3)" se ve como una pequeña burbuja */
+.reg-tab-count {
+  display: inline-block;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  font-size: var(--text-xs);
+}
+
+.org-tabs__tab.is-active .reg-tab-count,
+.org-tabs__tab[aria-selected="true"] .reg-tab-count {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: var(--color-text-inverse);
+}
+
+/* --------------------------------------------------------------------------
+   4. Tarjetas de inscripción con forma de entrada (ticket)
+   -------------------------------------------------------------------------- */
+.reg-list {
+  gap: var(--space-5);
+}
+
+/* Entrada escalonada: cada tarjeta aparece un poco después de la anterior */
+.reg-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: myreg-fade-up 0.5s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reg-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.reg-card:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.reg-card:nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+
+.reg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Zoom suave de la imagen al pasar el mouse */
+.reg-card__img {
+  transition: transform 0.5s ease;
+}
+
+.reg-card:hover .reg-card__img {
+  transform: scale(1.06);
+}
+
+/* Línea punteada que separa la imagen del contenido (como un ticket) */
+.reg-card__body {
+  position: relative;
+  border-top: 2px dashed var(--color-border);
+}
+
+/* Muescas: dos semicírculos del color del fondo en los bordes de la línea */
+.reg-card__body::before,
+.reg-card__body::after {
+  content: "";
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-page);
+}
+
+.reg-card__body::before {
+  top: -0.8rem;
+  left: -0.75rem;
+}
+
+.reg-card__body::after {
+  top: -0.8rem;
+  right: -0.75rem;
+}
+
+.reg-card__title {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+}
+
+.reg-card__title a {
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+/* Fecha y lugar destacados */
+.reg-card__meta {
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+/* Datos del pago en una pequeña caja gris */
+.reg-card__payment {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  font-size: var(--text-xs);
+}
+
+.reg-card__online {
+  border-left: 4px solid var(--color-info-text);
+}
+
+/* Botones de acción */
+.reg-card__actions {
+  border-top-style: dashed;
+}
+
+.reg-card__actions .btn {
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.reg-card__actions .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Botón "Ver entrada / QR" con degradado */
+.reg-card__actions .btn--primary {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+/* --------------------------------------------------------------------------
+   5. Estados: cargando y vacío
+   -------------------------------------------------------------------------- */
+.reg-panel .org-skeleton-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.reg-panel .org-empty {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  animation: myreg-fade-up 0.4s ease both;
+}
+
+/* Emoji de ticket encima del mensaje vacío (se agrega desde CSS, sin tocar el HTML) */
+.reg-panel .org-empty::before {
+  content: "🎟️";
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.reg-panel .org-empty .btn--primary {
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+/* --------------------------------------------------------------------------
+   6. Ventanas modales (cancelar, comprobante, entrada QR)
+   -------------------------------------------------------------------------- */
+.modal.is-open .modal__backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: myreg-fade-in 0.25s ease both;
+}
+
+.modal.is-open .modal__dialog {
+  animation: myreg-modal-in 0.3s ease both;
+}
+
+/* Entrada digital: el QR dentro de un marco punteado */
+.qr-ticket__canvas-wrap {
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+}
+
+.qr-ticket__backup {
+  border-color: transparent;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+}
+
+.qr-ticket__code {
+  color: var(--color-primary);
+}
+
+.payment-summary__row--total dd {
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .page-header {
+    padding: var(--space-12);
+  }
+
+  /* En pantallas grandes las pestañas vuelven a su tamaño natural */
+  .org-tabs {
+    display: inline-flex;
+    width: auto;
+  }
+
+  .org-tabs__tab {
+    flex: 0 0 auto;
+    padding-inline: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  /* En escritorio la imagen queda a la izquierda: la línea punteada pasa a ser vertical */
+  .reg-card__body {
+    border-top: none;
+    border-left: 2px dashed var(--color-border);
+  }
+
+  .reg-card__body::before {
+    top: -0.75rem;
+    left: -0.8rem;
+  }
+
+  .reg-card__body::after {
+    top: auto;
+    bottom: -0.75rem;
+    left: -0.8rem;
+    right: auto;
+  }
+}

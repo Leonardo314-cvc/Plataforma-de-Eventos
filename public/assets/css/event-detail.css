@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Detalle del evento (event.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en event.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes detail-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes detail-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes detail-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes detail-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes detail-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el catálogo) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Enlace "Volver al catálogo"
+   -------------------------------------------------------------------------- */
+.event-detail-back__link {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-xs);
+  text-decoration: none;
+  transition: color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.event-detail-back__link:hover {
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(-4px);
+}
+
+/* --------------------------------------------------------------------------
+   3. Entrada escalonada de los bloques
+   -------------------------------------------------------------------------- */
+.event-detail-layout--content .event-detail-media {
+  animation: detail-fade-up 0.6s ease both;
+}
+
+.event-detail-layout--content .event-detail-media + .event-detail-card {
+  animation: detail-fade-up 0.6s ease 0.1s both;
+}
+
+.event-detail-layout--content .reviews-section {
+  animation: detail-fade-up 0.6s ease 0.2s both;
+}
+
+.event-detail-layout--content .event-detail-sidebar {
+  animation: detail-fade-up 0.6s ease 0.15s both;
+}
+
+/* --------------------------------------------------------------------------
+   4. Portada
+   -------------------------------------------------------------------------- */
+.event-detail-media {
+  border: none;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* Zoom suave de la portada al pasar el mouse (la imagen nunca sale de su marco) */
+.event-detail-media__img {
+  transition: transform 0.6s ease;
+}
+
+.event-detail-media:hover .event-detail-media__img {
+  transform: scale(1.03);
+}
+
+/* --------------------------------------------------------------------------
+   5. Tarjetas de contenido
+   Todas las tarjetas de la columna principal comparten el mismo ancho
+   y los mismos bordes, para que queden alineadas con la portada.
+   -------------------------------------------------------------------------- */
+.event-detail-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.event-detail-title {
+  letter-spacing: -0.02em;
+}
+
+.event-detail-organizer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Punto de color antes del nombre del organizador */
+.event-detail-organizer::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+/* Títulos de sección con una barrita de color */
+.event-detail-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.event-detail-section-title::before {
+  content: "";
+  width: 4px;
+  height: 1.1em;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--color-primary-strong), #7C3AED);
+}
+
+/* --------------------------------------------------------------------------
+   6. Datos del evento (inicio, fin, ubicación, cupos) como "mosaicos"
+   -------------------------------------------------------------------------- */
+/* Flex con "wrap": si queda un mosaico solo en la última fila,
+   se estira a todo el ancho en lugar de dejar un hueco */
+.event-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  background: none;
+  border: none;
+  gap: var(--space-3);
+}
+
+.event-detail-meta__row {
+  flex: 1 1 15rem;
+}
+
+.event-detail-meta__row {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.event-detail-meta__row:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+
+.event-detail-meta__term {
+  color: var(--color-primary);
+}
+
+.event-detail-meta__desc {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* Bloques del enlace virtual */
+.online-link-box {
+  border-radius: var(--radius-lg);
+}
+
+.online-link-box--unlocked {
+  border-width: 0;
+  border-left: 4px solid var(--color-info-text);
+}
+
+/* --------------------------------------------------------------------------
+   7. Tarjeta lateral de inscripción
+   -------------------------------------------------------------------------- */
+.event-action-card {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Franja de color en la parte superior */
+.event-action-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED, var(--color-accent-strong));
+}
+
+.event-action-card__price {
+  font-size: var(--text-3xl);
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+}
+
+/* Botones de la tarjeta lateral */
+.event-action-card__controls .btn {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.event-action-card__controls .btn--primary,
+.event-mobile-bar .btn--primary {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+.event-action-card__controls .btn:hover,
+.event-mobile-bar .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Botón de favorito (escritorio y móvil) */
+.event-action-card__fav {
+  border-color: var(--color-border);
+  transition: transform var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.event-action-card__fav:hover {
+  transform: scale(1.1);
+}
+
+.event-action-card__fav.is-active,
+.event-action-card__fav[aria-pressed="true"] {
+  color: var(--color-text-inverse);
+  background-color: var(--color-danger-strong);
+  border-color: var(--color-danger);
+  animation: detail-heart-pop 0.35s ease;
+}
+
+/* --------------------------------------------------------------------------
+   8. Reseñas
+   -------------------------------------------------------------------------- */
+.review-card {
+  border-color: transparent;
+  background-color: var(--color-bg-page);
+  border-radius: var(--radius-lg);
+  animation: detail-fade-up 0.4s ease both;
+  transition: background-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.review-card:hover {
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.review-card__avatar {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+}
+
+.review-form {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.reviews-empty {
+  border-radius: var(--radius-lg);
+}
+
+/* --------------------------------------------------------------------------
+   9. Ventanas modales (pago simulado, cancelar, eliminar reseña)
+   -------------------------------------------------------------------------- */
+.modal.is-open .modal__backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: detail-fade-in 0.25s ease both;
+}
+
+.modal.is-open .modal__dialog {
+  animation: detail-modal-in 0.3s ease both;
+}
+
+.payment-summary__row--total dd {
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   10. Barra inferior en móvil
+   -------------------------------------------------------------------------- */
+.event-mobile-bar {
+  animation: detail-slide-up 0.4s ease 0.3s both;
+}
+
+.event-mobile-bar__price {
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+}
+

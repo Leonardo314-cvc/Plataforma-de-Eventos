@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Login y registro (login.php, register.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en esas dos páginas mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes auth-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+/* Sacudida corta cuando aparece un mensaje de error */
+@keyframes auth-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.08), transparent 40%),
+    radial-gradient(circle at 100% 80%, rgba(194, 65, 12, 0.06), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Contenedor general: panel decorativo + formulario
+   -------------------------------------------------------------------------- */
+.auth-page {
+  padding-block: var(--space-8);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 28rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+  animation: auth-fade-up 0.6s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   3. Panel decorativo (izquierda, solo en escritorio)
+   -------------------------------------------------------------------------- */
+.auth-showcase {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-12) var(--space-8);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  color: var(--color-text-inverse);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* Círculos de luz que flotan lentamente */
+.auth-showcase::before,
+.auth-showcase::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  animation: auth-float 9s ease-in-out infinite;
+}
+
+.auth-showcase::before {
+  width: 18rem;
+  height: 18rem;
+  top: -7rem;
+  right: -6rem;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+}
+
+.auth-showcase::after {
+  width: 14rem;
+  height: 14rem;
+  bottom: -6rem;
+  left: -4rem;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.35), transparent 70%);
+  animation-delay: -4s;
+}
+
+.auth-showcase > * {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+.auth-showcase__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.auth-showcase__title {
+  font-size: var(--text-3xl);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.auth-showcase__text {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.auth-showcase__list {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Cada beneficio entra deslizándose, uno después del otro */
+.auth-showcase__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  animation: auth-slide-in 0.5s ease both;
+}
+
+.auth-showcase__item:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.auth-showcase__item:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.auth-showcase__item:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+/* Círculo con check antes de cada beneficio */
+.auth-showcase__item::before {
+  content: "✓";
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   4. Tarjeta del formulario (derecha)
+   -------------------------------------------------------------------------- */
+.auth-card {
+  max-width: none;
+  padding: var(--space-8) var(--space-6);
+  border: none;
+  /* Franja de color arriba (en escritorio se quita porque está el panel) */
+  border-top: 6px solid var(--color-primary);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.auth-card__title {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.02em;
+}
+
+/* Campos de texto */
+.auth-card .form-control {
+  min-height: 3rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-card .form-control:hover {
+  border-color: var(--color-primary);
+}
+
+.auth-card .form-control:focus {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Botón "Ver" dentro del campo de contraseña */
+.auth-card .input-password {
+  position: relative;
+}
+
+.auth-card .input-password__field {
+  padding-right: 5.5rem;
+}
+
+.auth-card .input-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  min-height: 2.25rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary);
+}
+
+.auth-card .input-password__toggle:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* Botón principal */
+.auth-card .btn--primary {
+  min-height: 3rem;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-card .btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.35);
+}
+
+.auth-card .btn--primary:active {
+  transform: translateY(0);
+}
+
+/* Mensaje de error general: aparece con una pequeña sacudida */
+.auth-card .alert {
+  border-radius: var(--radius-md);
+  animation: auth-shake 0.4s ease;
+}
+
+.auth-card__footer {
+  border-top-style: dashed;
+}
+
+.auth-card__footer a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--transition-base);
+}
+
+/* Subrayado que crece al pasar el mouse */
+.auth-card__footer a:hover {
+  background-size: 100% 2px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Escritorio: dos columnas (panel + formulario)
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .auth-page {
+    padding-block: var(--space-12);
+  }
+
+  .auth-shell {
+    max-width: 60rem;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .auth-showcase {
+    display: flex;
+  }
+
+  .auth-card {
+    border-top: none;
+    padding: var(--space-12) var(--space-8);
+    justify-content: center;
+  }
+}

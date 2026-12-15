@@ -1,0 +1,528 @@
+/* ==========================================================================
+   Panel del organizador / Mis eventos (organizer-dashboard.php)
+   Mejoras visuales y animaciones. Solo CSS: se carga únicamente en
+   organizer-dashboard.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes org-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes org-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+@keyframes org-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes org-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Aparición con un pequeño "rebote" (resultado del validador QR) */
+@keyframes org-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  70% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cabecera (banner con degradado + botón "Crear nuevo evento")
+   -------------------------------------------------------------------------- */
+.org-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  box-shadow: var(--shadow-lg);
+  animation: org-fade-up 0.6s ease both;
+}
+
+/* Círculo de luz que flota lentamente */
+.org-header::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  top: -8rem;
+  right: 20%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+  pointer-events: none;
+  animation: org-float 9s ease-in-out infinite;
+}
+
+.org-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.org-header .page-header__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.org-header .page-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Botón blanco que resalta sobre el degradado */
+.org-header__actions .btn--primary {
+  min-height: 3rem;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.org-header__actions .btn--primary:hover {
+  background: var(--color-bg-surface);
+  color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* El "+" gira al pasar el mouse */
+.org-header__actions .btn--primary svg {
+  transition: transform var(--transition-base);
+}
+
+.org-header__actions .btn--primary:hover svg {
+  transform: rotate(90deg);
+}
+
+/* --------------------------------------------------------------------------
+   3. Pestañas como control tipo píldora (con scroll horizontal en móvil)
+   -------------------------------------------------------------------------- */
+.org-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-bottom: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: none; /* oculta la barra de scroll en Firefox */
+  animation: org-fade-up 0.6s ease 0.1s both;
+}
+
+/* Oculta la barra de scroll en Chrome/Edge (se sigue pudiendo deslizar) */
+.org-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.org-tabs__tab {
+  border: none;
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-base), color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.org-tabs__tab.is-active,
+.org-tabs__tab[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
+}
+
+/* Cada vez que se muestra un panel, aparece subiendo suavemente */
+.org-panel {
+  animation: org-fade-up 0.45s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   4. Tarjetas de resumen (KPIs)
+   -------------------------------------------------------------------------- */
+.org-kpi-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: org-fade-up 0.5s ease both;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.org-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Barra de color a la izquierda, distinta en cada tarjeta */
+.org-kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background-color: var(--color-primary);
+}
+
+.org-kpi-card:nth-child(2)::before {
+  background-color: var(--color-success);
+}
+
+.org-kpi-card:nth-child(3)::before {
+  background-color: var(--color-accent);
+}
+
+/* Entrada escalonada de las tarjetas */
+.org-kpi-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.org-kpi-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.org-kpi-card:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+/* En móvil las 4 tarjetas van en 2 columnas (2 × 2) para ahorrar espacio */
+.org-kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.org-kpi-card__value {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Tarjeta destacada (Ingreso neto) con degradado y texto blanco */
+.org-kpi-card--highlight {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+.org-kpi-card--highlight::before {
+  display: none;
+}
+
+.org-kpi-card--highlight .org-kpi-card__label,
+.org-kpi-card--highlight .org-kpi-card__value,
+.org-kpi-card--highlight .org-kpi-card__sub {
+  color: var(--color-text-inverse);
+}
+
+.org-kpi-card--highlight .org-kpi-card__sub {
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   5. Barras de filtros y campos
+   -------------------------------------------------------------------------- */
+.org-toolbar,
+.org-filters-card,
+.org-occupancy {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.org-panel .form-control {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.org-panel .form-control:hover {
+  border-color: var(--color-primary);
+}
+
+.org-panel .form-control:focus {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Resumen "Mostrando N eventos" como etiqueta */
+.org-toolbar__summary:not(:empty) {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* Botones dentro de los paneles: redondeados y con elevación */
+.org-panel .btn {
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.org-panel .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.org-panel .btn--primary {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+/* --------------------------------------------------------------------------
+   6. Lista de eventos del organizador
+   -------------------------------------------------------------------------- */
+.org-event-item {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: org-fade-up 0.5s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Franja de color a la izquierda de cada evento */
+.org-event-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--color-primary-strong), #7C3AED);
+}
+
+.org-event-item:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.org-event-item:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.org-event-item:nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+
+.org-event-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.org-event-item__title {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+}
+
+.org-event-item__actions {
+  border-top-style: dashed;
+}
+
+/* --------------------------------------------------------------------------
+   7. Barra de ocupación (pestaña Asistentes)
+   -------------------------------------------------------------------------- */
+.org-occupancy__bar {
+  height: 0.9rem;
+}
+
+.org-occupancy__bar::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--color-primary-strong), #7C3AED);
+  transition: width 0.6s ease;
+}
+
+.org-occupancy__bar::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--color-primary-strong), #7C3AED);
+}
+
+/* --------------------------------------------------------------------------
+   8. Tablas (asistentes e ingresos)
+   -------------------------------------------------------------------------- */
+.org-table-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: org-fade-up 0.45s ease both;
+}
+
+.org-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.org-table__net {
+  color: var(--color-primary);
+}
+
+.org-table__total-row {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   9. Reseñas recibidas
+   -------------------------------------------------------------------------- */
+.org-panel--reviews .review-card {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  animation: org-fade-up 0.4s ease both;
+  transition: box-shadow var(--transition-base);
+}
+
+.org-panel--reviews .review-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------------------------------------
+   10. Validador de entradas QR
+   -------------------------------------------------------------------------- */
+.qr-validator__card,
+.qr-validator__camera {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* Franja de color arriba de la tarjeta del validador */
+.qr-validator__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED);
+}
+
+.qr-validator__input {
+  font-size: var(--text-lg);
+}
+
+/* El resultado (válido / inválido) aparece con un pequeño rebote */
+.qr-validator__result {
+  border-width: 0;
+  border-left: 5px solid transparent;
+  border-radius: var(--radius-md);
+  animation: org-pop 0.35s ease both;
+}
+
+.qr-validator__result--valid {
+  border-left-color: var(--color-success);
+}
+
+.qr-validator__result--invalid {
+  border-left-color: var(--color-danger);
+}
+
+.qr-validator__video-wrap {
+  border-radius: var(--radius-lg);
+}
+
+/* --------------------------------------------------------------------------
+   11. Estados vacíos y esqueletos
+   -------------------------------------------------------------------------- */
+.org-panel .org-empty {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  animation: org-fade-up 0.4s ease both;
+}
+
+.org-panel .org-skeleton-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   12. Ventanas modales (acciones sobre eventos)
+   -------------------------------------------------------------------------- */
+.modal.is-open .modal__backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: org-fade-in 0.25s ease both;
+}
+
+.modal.is-open .modal__dialog {
+  animation: org-modal-in 0.3s ease both;
+}
+
+/* --------------------------------------------------------------------------
+   13. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .org-header {
+    padding: var(--space-12);
+  }
+
+  .org-kpi-grid {
+    gap: var(--space-4);
+  }
+
+  .org-kpi-card__value {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* En pantallas grandes vuelven las 4 tarjetas en una sola fila */
+@media (min-width: 1024px) {
+  .org-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* En las tablas de escritorio, la cabecera lleva un fondo lila suave */
+  .org-table thead {
+    background-color: var(--color-primary-soft);
+  }
+
+  .org-table thead th {
+    color: var(--color-primary);
+  }
+
+  .org-table tbody tr:hover {
+    background-color: var(--color-primary-soft);
+  }
+}

@@ -1,0 +1,262 @@
+/* ==========================================================================
+   Mis favoritos (my-favorites.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en my-favorites.php mediante $pageStyles.
+   Tema "corazón": tonos rosa/rojo combinados con el índigo del sitio.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes fav-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Corazón grande del banner que sube y baja despacio */
+@keyframes fav-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-4deg);
+  }
+}
+
+/* Latido: crece un poco dos veces y vuelve a su tamaño */
+@keyframes fav-heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10%,
+  30% {
+    transform: scale(1.15);
+  }
+}
+
+/* Fondo de página con un degradado muy suave */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(190, 18, 60, 0.05), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(67, 56, 202, 0.06), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cabecera de la página (banner con degradado rosa → violeta)
+   -------------------------------------------------------------------------- */
+.page-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #9F1239 0%, #BE123C 40%, #7C3AED 100%);
+  box-shadow: var(--shadow-lg);
+  animation: fav-fade-up 0.6s ease both;
+}
+
+/* Corazón decorativo grande a la derecha */
+.page-header::after {
+  content: "♥";
+  position: absolute;
+  right: var(--space-6);
+  bottom: -2.5rem;
+  font-size: 10rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  animation: fav-float 6s ease-in-out infinite;
+}
+
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.page-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* El total "(3)" se ve como una burbuja translúcida */
+.fav-header-count {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-inverse);
+}
+
+/* Si todavía no hay número, no se muestra la burbuja vacía */
+.fav-header-count:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Tarjetas de evento favoritas
+   -------------------------------------------------------------------------- */
+.fav-grid,
+.fav-skeleton {
+  gap: var(--space-6);
+}
+
+/* Entrada escalonada: cada tarjeta aparece un poco después de la anterior */
+.fav-grid .event-card {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: fav-fade-up 0.5s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+}
+
+.fav-grid .event-card:nth-child(3n + 2) {
+  animation-delay: 0.08s;
+}
+
+.fav-grid .event-card:nth-child(3n) {
+  animation-delay: 0.16s;
+}
+
+.fav-grid .event-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Zoom suave de la imagen al pasar el mouse */
+.fav-grid .event-card__img {
+  transition: transform 0.5s ease;
+}
+
+.fav-grid .event-card:hover .event-card__img {
+  transform: scale(1.06);
+}
+
+/* Sombra oscura en la parte inferior de la imagen */
+.fav-grid .event-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.35), transparent);
+  pointer-events: none;
+}
+
+/* Corazón rojo y relleno, que "late" al pasar el mouse por la tarjeta */
+.fav-grid .event-card__favorite {
+  z-index: 1;
+  border: none;
+  color: var(--color-text-inverse);
+  background-color: var(--color-danger-strong);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.fav-grid .event-card__favorite svg {
+  fill: currentColor;
+}
+
+.fav-grid .event-card:hover .event-card__favorite {
+  animation: fav-heartbeat 1.2s ease-in-out infinite;
+}
+
+.fav-grid .event-card__favorite:hover {
+  background-color: var(--color-danger-hover);
+}
+
+.fav-grid .event-card__footer {
+  border-top-style: dashed;
+}
+
+.fav-grid .event-card__price {
+  font-size: var(--text-lg);
+}
+
+/* Botón "Quitar de favoritos": discreto, se pinta de rojo al pasar el mouse */
+.favorite-card__actions .btn {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.favorite-card__actions .btn:hover {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* Mientras se quita un favorito (sus botones quedan deshabilitados),
+   la tarjeta se ve más tenue y un poco más pequeña. Solo CSS con :has(). */
+.fav-grid .event-card:has(.event-card__favorite:disabled) {
+  opacity: 0.5;
+  transform: scale(0.97);
+}
+
+/* Esqueletos de carga con el mismo borde redondeado */
+.fav-skeleton .event-card-skeleton {
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   4. Estado vacío (todavía no hay favoritos)
+   -------------------------------------------------------------------------- */
+.fav-empty {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  animation: fav-fade-up 0.4s ease both;
+}
+
+/* Corazón que late encima del mensaje (se agrega desde CSS, sin tocar el HTML) */
+.fav-empty::before {
+  content: "♥";
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--color-danger);
+  animation: fav-heartbeat 1.6s ease-in-out infinite;
+}
+
+.fav-empty .btn--primary {
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #BE123C, #7C3AED);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.fav-empty .btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(190, 18, 60, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   5. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .page-header {
+    padding: var(--space-12);
+  }
+
+  .page-header::after {
+    font-size: 14rem;
+    bottom: -4rem;
+  }
+}

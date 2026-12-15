@@ -1,0 +1,376 @@
+/* ==========================================================================
+   Crear / editar evento (event-form.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en event-form.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes evform-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes evform-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+/* Para los campos que aparecen según la modalidad (ubicación / enlace) */
+@keyframes evform-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sacudida corta cuando aparece un mensaje de error */
+@keyframes evform-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Enlace "Volver" y cabecera
+   -------------------------------------------------------------------------- */
+.event-form-back__link {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-xs);
+  text-decoration: none;
+  transition: color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.event-form-back__link:hover {
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(-4px);
+}
+
+.page-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  box-shadow: var(--shadow-lg);
+  animation: evform-fade-up 0.6s ease both;
+}
+
+/* Círculo de luz que flota lentamente */
+.page-header::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  top: -8rem;
+  right: -5rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+  pointer-events: none;
+  animation: evform-float 9s ease-in-out infinite;
+}
+
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.page-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tarjetas (datos principales y portada)
+   -------------------------------------------------------------------------- */
+.event-form-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* Franja de color en la parte superior de cada tarjeta */
+.event-form-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED);
+}
+
+/* La tarjeta de portada usa una franja naranja para diferenciarla */
+.event-form > .event-form-card:last-child::before {
+  background: linear-gradient(90deg, var(--color-accent-strong), #F59E0B);
+}
+
+/* Entrada escalonada de las dos tarjetas */
+.event-form > .event-form-card {
+  animation: evform-fade-up 0.6s ease 0.1s both;
+}
+
+.event-form > .event-form-card:last-child {
+  animation-delay: 0.2s;
+}
+
+/* Títulos con una barrita de color delante */
+.event-form-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  letter-spacing: -0.01em;
+}
+
+.event-form-card__title::before {
+  content: "";
+  width: 4px;
+  height: 1.1em;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--color-primary-strong), #7C3AED);
+}
+
+.event-form > .event-form-card:last-child .event-form-card__title::before {
+  background: linear-gradient(180deg, var(--color-accent-strong), #F59E0B);
+}
+
+.event-form-card--skeleton {
+  border-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   4. Campos del formulario
+   -------------------------------------------------------------------------- */
+.event-form-card .form-control {
+  min-height: 3rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.event-form-card .form-control:hover {
+  border-color: var(--color-primary);
+}
+
+.event-form-card .form-control:focus {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Campos que aparecen/desaparecen según la modalidad elegida */
+.event-form__conditional {
+  animation: evform-reveal 0.3s ease both;
+}
+
+/* Mensaje de error general: aparece con una pequeña sacudida */
+.event-form-card .alert {
+  border-radius: var(--radius-md);
+  animation: evform-shake 0.4s ease;
+}
+
+/* --------------------------------------------------------------------------
+   5. Modalidad (Presencial / Online / Híbrido) como opciones tipo píldora
+   -------------------------------------------------------------------------- */
+.event-modality-options {
+  gap: var(--space-2);
+}
+
+.event-modality-options .form-check {
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.event-modality-options .form-check:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+/* Opción elegida con degradado (solo CSS con :has) */
+.event-modality-options .form-check:has(input:checked) {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
+}
+
+/* El círculo del radio se pinta de blanco sobre el degradado */
+.event-modality-options .form-check:has(input:checked) .form-check__input {
+  accent-color: var(--color-bg-surface);
+}
+
+/* --------------------------------------------------------------------------
+   6. Botones Cancelar / Guardar
+   -------------------------------------------------------------------------- */
+.event-form-actions {
+  border-top-style: dashed;
+}
+
+.event-form-actions .btn {
+  min-height: 3rem;
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.event-form-actions .btn--secondary {
+  border-color: transparent;
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+}
+
+.event-form-actions__submit {
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+}
+
+.event-form-actions__submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.35);
+}
+
+.event-form-actions__submit:active {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   7. Portada: vista previa y galería
+   -------------------------------------------------------------------------- */
+.cover-preview__media {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.cover-preview__filename {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+}
+
+.cover-preview__default-btn {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+}
+
+.cover-preview__default-btn:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.cover-gallery-section {
+  border-top-style: dashed;
+}
+
+.cover-gallery-grid {
+  gap: var(--space-3);
+}
+
+/* Miniaturas: se elevan y hacen zoom al pasar el mouse */
+.cover-gallery__option {
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.cover-gallery__img {
+  transition: transform 0.4s ease;
+}
+
+.cover-gallery__option:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.cover-gallery__option:hover .cover-gallery__img {
+  transform: scale(1.08);
+}
+
+/* Miniatura elegida: anillo de color + check en la esquina */
+.cover-gallery__option.is-active {
+  box-shadow: 0 0 0 3px var(--color-bg-surface), 0 0 0 5px var(--color-primary), var(--shadow-md);
+}
+
+.cover-gallery__option.is-active::after {
+  content: "✓";
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  color: var(--color-text-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   8. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .page-header {
+    padding: var(--space-12);
+  }
+
+  .event-form-card {
+    padding: var(--space-8);
+  }
+}

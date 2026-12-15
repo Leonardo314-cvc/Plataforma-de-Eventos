@@ -1,0 +1,26 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local environment overrides and logs
+.env
+.env.local
+*.log
+error_log
+php_error.log
+
+# Local database configuration override (if used)
+src/config/database.local.php
+
+# XAMPP / PHP temporary files
+tmp/
+temp/
+*.tmp

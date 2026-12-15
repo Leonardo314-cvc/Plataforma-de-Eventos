@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Mi perfil (profile.php) — Mejoras visuales y animaciones
+   Solo CSS: se carga únicamente en profile.php mediante $pageStyles.
+   Las animaciones respetan "prefers-reduced-motion" (regla global en main.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Animaciones reutilizables
+   -------------------------------------------------------------------------- */
+@keyframes profile-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes profile-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
+}
+
+/* Aparición del avatar con un pequeño "rebote" */
+@keyframes profile-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Sacudida corta cuando aparece un mensaje de error */
+@keyframes profile-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+/* Fondo de página con un degradado muy suave (igual que el resto del sitio) */
+.app-body {
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(67, 56, 202, 0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(194, 65, 12, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cabecera de la página (banner con degradado)
+   -------------------------------------------------------------------------- */
+.page-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #7C3AED 100%);
+  box-shadow: var(--shadow-lg);
+  animation: profile-fade-up 0.6s ease both;
+}
+
+/* Círculo de luz que flota lentamente */
+.page-header::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  top: -8rem;
+  right: -5rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
+  pointer-events: none;
+  animation: profile-float 9s ease-in-out infinite;
+}
+
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--color-text-inverse);
+}
+
+.page-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tarjetas (datos personales y contraseña)
+   -------------------------------------------------------------------------- */
+.profile-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* Franja de color en la parte superior de cada tarjeta */
+.profile-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, #312E81, var(--color-primary-strong), #7C3AED);
+}
+
+/* La tarjeta de contraseña usa una franja naranja para diferenciarla */
+.profile-layout--content .profile-card:last-child::before {
+  background: linear-gradient(90deg, var(--color-accent-strong), #F59E0B);
+}
+
+/* Entrada escalonada de las dos tarjetas */
+.profile-layout--content .profile-card {
+  animation: profile-fade-up 0.6s ease 0.1s both;
+}
+
+.profile-layout--content .profile-card:last-child {
+  animation-delay: 0.2s;
+}
+
+/* Títulos con una barrita de color delante */
+.profile-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  letter-spacing: -0.01em;
+}
+
+.profile-card__title::before {
+  content: "";
+  width: 4px;
+  height: 1.1em;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--color-primary-strong), #7C3AED);
+}
+
+.profile-layout--content .profile-card:last-child .profile-card__title::before {
+  background: linear-gradient(180deg, var(--color-accent-strong), #F59E0B);
+}
+
+/* --------------------------------------------------------------------------
+   4. Resumen del usuario (avatar + nombre + correo)
+   -------------------------------------------------------------------------- */
+.profile-summary {
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-primary-soft), #F5F3FF);
+}
+
+/* Correos largos pasan a la siguiente línea en lugar de salirse */
+.profile-summary__email {
+  overflow-wrap: anywhere;
+}
+
+.profile-summary__avatar {
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--text-xl);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  /* Anillo blanco + anillo de color alrededor del avatar */
+  box-shadow: 0 0 0 4px var(--color-bg-surface), 0 0 0 6px var(--color-primary), var(--shadow-md);
+  animation: profile-pop 0.6s ease 0.3s both;
+}
+
+.profile-summary__name {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+}
+
+.profile-summary__since {
+  align-self: flex-start;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+/* Si "Miembro desde" aún no tiene texto, no se muestra la burbuja vacía */
+.profile-summary__since:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Galería de avatares
+   -------------------------------------------------------------------------- */
+/* Ojo: el fondo va en la fila de avatares y no en el <fieldset>,
+   porque los navegadores dibujan la <legend> encima del borde del fieldset */
+
+/* Opción "Usar mis iniciales" como una píldora */
+.profile-avatar-fieldset .form-check {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  cursor: pointer;
+}
+
+.avatar-gallery {
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+}
+
+.avatar-gallery__option {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+/* Al pasar el mouse el avatar sube y gira un poquito */
+.avatar-gallery__option:hover {
+  transform: translateY(-4px) rotate(-6deg) scale(1.08);
+  box-shadow: var(--shadow-md);
+}
+
+/* Avatar elegido: más grande y con doble anillo de color */
+.avatar-gallery__option.is-active {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--color-bg-surface), 0 0 0 6px var(--color-primary), var(--shadow-md);
+}
+
+.avatar-gallery__option.is-active:hover {
+  transform: scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   6. Campos de los formularios
+   -------------------------------------------------------------------------- */
+.profile-card .form-control {
+  min-height: 3rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-subtle);
+  box-shadow: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.profile-card .form-control:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.profile-card .form-control:focus {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* El correo no se puede editar: se ve "apagado" con borde punteado */
+.profile-card .form-control:disabled {
+  border-style: dashed;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Botón "Ver" dentro del campo de contraseña */
+.profile-card .input-password {
+  position: relative;
+}
+
+.profile-card .input-password__field {
+  padding-right: 5.5rem;
+}
+
+.profile-card .input-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  min-height: 2.25rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary);
+}
+
+.profile-card .input-password__toggle:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* Botones principales con degradado */
+.profile-card .btn--primary {
+  min-height: 3rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-strong), #7C3AED);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.profile-card .btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.35);
+}
+
+.profile-card .btn--primary:active {
+  transform: translateY(0);
+}
+
+/* Botón de contraseña en naranja, a juego con su tarjeta */
+.profile-card .profile-password-submit {
+  background: linear-gradient(135deg, var(--color-accent-strong), var(--color-accent-strong-hover));
+}
+
+.profile-card .profile-password-submit:hover {
+  box-shadow: 0 8px 20px rgba(194, 65, 12, 0.35);
+}
+
+/* Mensajes de error generales: aparecen con una pequeña sacudida */
+.profile-card .alert {
+  border-radius: var(--radius-md);
+  animation: profile-shake 0.4s ease;
+}
+
+/* Esqueletos de carga con el mismo borde redondeado */
+.profile-card--skeleton {
+  border-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas medianas y grandes
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .page-header {
+    padding: var(--space-12);
+  }
+
+  .profile-card {
+    padding: var(--space-8);
+  }
+
+  /* En pantallas grandes el resumen y los avatares son más amplios */
+  .profile-summary {
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .profile-summary__avatar {
+    width: 5rem;
+    height: 5rem;
+    font-size: var(--text-2xl);
+  }
+
+  .avatar-gallery {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .avatar-gallery__option {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* La tarjeta de contraseña acompaña al usuario al hacer scroll */
+  .profile-layout--content .profile-card:last-child {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-4));
+  }
+}
