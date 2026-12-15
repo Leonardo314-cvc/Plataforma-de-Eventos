@@ -44,7 +44,13 @@ $stmt = $pdo->prepare(
 $stmt->execute([':email' => $email]);
 $user = $stmt->fetch();
 
-if (!is_array($user) || !password_verify((string) $password, (string) $user['password_hash'])) {
+// Always run password_verify(), even when the email does not exist, so the response
+// time does not reveal which emails are registered (user enumeration by timing).
+$dummyHash = '$2y$10$JGJE5Fy261x2Q55GPsGBcuhyCBbSyFiO5NAgeZMn.uKZJc9SEEO9C';
+$hashToCheck = is_array($user) ? (string) $user['password_hash'] : $dummyHash;
+$passwordMatches = password_verify((string) $password, $hashToCheck);
+
+if (!is_array($user) || !$passwordMatches) {
     json_error('INVALID_CREDENTIALS');
 }
 

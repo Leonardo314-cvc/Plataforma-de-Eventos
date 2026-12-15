@@ -10,7 +10,7 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 $pageTitle = 'Explorar eventos';
 $activeNav = 'explore';
-$pageScripts = ['event-card.js', 'catalog.js'];
+$pageScripts = ['event-card.js', 'catalog.js', 'featured-carousel.js'];
 $pageStyles = ['catalog.css'];
 $isLoggedIn = !empty($_SESSION['user_id']);
 
@@ -44,6 +44,45 @@ require ROOT_PATH . '/src/partials/header.php';
                         Buscar
                     </button>
                 </form>
+            </section>
+
+            <!-- Carrusel de eventos destacados (lo llena assets/js/featured-carousel.js) -->
+            <section
+                id="featured-carousel"
+                class="featured-carousel is-hidden"
+                aria-roledescription="carrusel"
+                aria-labelledby="featured-heading"
+            >
+                <div class="featured-carousel__header">
+                    <h2 class="featured-carousel__heading" id="featured-heading">Próximos eventos destacados</h2>
+                    <div class="featured-carousel__controls">
+                        <button type="button" class="featured-carousel__btn" id="featured-pause" aria-label="Pausar carrusel" aria-pressed="false">
+                            <svg class="featured-carousel__icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+                                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                            </svg>
+                            <svg class="featured-carousel__icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+                                <polygon points="7 4 20 12 7 20 7 4"></polygon>
+                            </svg>
+                        </button>
+                        <button type="button" class="featured-carousel__btn" id="featured-prev" aria-label="Evento anterior">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </button>
+                        <button type="button" class="featured-carousel__btn" id="featured-next" aria-label="Evento siguiente">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="featured-carousel__viewport" id="featured-viewport">
+                    <ul class="featured-carousel__track" id="featured-track" aria-live="off"></ul>
+                </div>
+
+                <div class="featured-carousel__dots" id="featured-dots" role="group" aria-label="Elegir evento destacado"></div>
             </section>
 
             <section class="catalog-filters" aria-label="Filtros de eventos">

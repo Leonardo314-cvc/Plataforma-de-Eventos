@@ -53,7 +53,11 @@ function send_api_headers(bool $noStore = false): void
     header('Content-Type: application/json; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
 
-    if ($noStore) {
+    // Responses for a logged-in user may carry personal data (e.g. is_favorite),
+    // so they must never stay in the browser cache of a shared computer.
+    $hasUserSession = session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user_id']);
+
+    if ($noStore || $hasUserSession) {
         header('Cache-Control: no-store, no-cache, must-revalidate');
     }
 }

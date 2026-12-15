@@ -29,6 +29,19 @@ ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
+// Security headers for every HTML page and API response
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    // Do not reveal the exact PHP version (X-Powered-By: PHP/8.x)
+    header_remove('X-Powered-By');
+    // Prevent MIME sniffing and clickjacking (embedding our pages in foreign iframes)
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    // Do not leak internal URLs (?id=, ?next=, chat room ids...) to external sites
+    header('Referrer-Policy: same-origin');
+    // Camera only for the organizer QR scanner; nothing else needs device access
+    header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()');
+}
+
 /**
  * Detect whether the current HTTP request targets an /api/* endpoint.
  */

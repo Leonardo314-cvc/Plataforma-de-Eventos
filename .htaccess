@@ -1,0 +1,33 @@
+# ==========================================================================
+# Reglas de seguridad para Apache 2.4 (XAMPP) en la raíz del proyecto.
+# Evitan filtrar el código fuente, el historial de Git y la estructura
+# de carpetas a cualquier visitante.
+# ==========================================================================
+
+# No mostrar listados de carpetas (p. ej. /api/chat/ o /public/assets/img/)
+Options -Indexes
+
+# No mostrar la versión de Apache/PHP en las páginas de error del servidor
+ServerSignature Off
+
+<IfModule mod_headers.c>
+    # Oculta "X-Powered-By: PHP/8.x" (revela la versión exacta de PHP)
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+# Bloquear archivos y carpetas ocultas: .git/, .gitignore, .htaccess, .env, .vscode/ ...
+# (sin esto, cualquiera podía descargar /.git/ y reconstruir todo el repositorio)
+RedirectMatch 404 /\.(?!well-known/)
+
+# Bloquear archivos que nunca deben servirse por HTTP aunque se muevan de carpeta
+<FilesMatch "\.(sql|md|log|ini|bak|old|orig|swp|dist|lock|sh|bat)$|^(composer\.(json|lock)|package(-lock)?\.json)$">
+    Require all denied
+</FilesMatch>
+
+# Entrar a la raíz del proyecto lleva directamente a la aplicación pública
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [R=302,L]
+</IfModule>
